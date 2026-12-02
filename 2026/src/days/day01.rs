@@ -7,7 +7,7 @@ pub fn run(input: String) {
 
 fn read_input(input: &str) -> Vec<(u32,u32)> {
     let mut map: HashMap<u32, u32> = HashMap::new();
-    input.lines().into_iter().for_each(|line| {
+    input.lines().for_each(|line| {
         let v = line.parse::<u32>().unwrap();
 
         *map.entry(v).or_default() +=1;
@@ -25,7 +25,7 @@ fn part_one(input: &str) -> u32 {
 
 fn part_two(input: &str) -> u32 {
     let mut counts = read_input(input);
-    counts.sort_by(|(_,a), (_,b)| a.cmp(b));
+    counts.sort_by_key(|(_,a)| *a);
 
     counts[..3].iter().map(|(v,_)| *v).product()
 }
