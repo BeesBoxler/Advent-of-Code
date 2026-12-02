@@ -1,3 +1,5 @@
+use std::cmp::Ordering;
+
 pub fn run(input: String) {
     println!("{}", part_one(&input));
     println!("{}", part_two(&input));
@@ -23,8 +25,34 @@ fn part_one(input: &str) -> usize {
     count
 }
 
-fn part_two(_input: &str) -> u32 {
-    0
+fn part_two(input: &str) -> usize {
+    let mut chars = input.chars().collect::<Vec<char>>();
+    chars.sort_by(|a,b| {
+        match a {
+            'r' => Ordering::Greater,
+            'v' => match b {
+                'r' => Ordering::Less,
+                _ => Ordering::Greater,
+            }
+            'b' => match b {
+                'r' | 'v' => Ordering::Less,
+                _ => Ordering::Greater,
+            }
+            'g' => match b {
+                'v' | 'b' | 'r' => Ordering::Less,
+                _ => Ordering::Greater,
+            }
+            'y' => match b {
+                'o' => Ordering::Greater,
+                _ => Ordering::Less,
+            }
+            _ => Ordering::Less,
+        }
+
+    });
+    chars.reverse();
+    let formatted_input: String = chars.iter().collect();
+    part_one(&formatted_input)
 }
 
 #[cfg(test)]
@@ -39,7 +67,6 @@ mod test {
     }
 
     #[test]
-    #[ignore]
     fn part_two_returns_correct_output() {
         assert_eq!(part_two("vrvbvg"), 33);
         assert_eq!(part_two("groovyyoyo"), 55);
