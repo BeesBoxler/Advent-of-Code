@@ -1,3 +1,7 @@
+// Clippy complains about us using coordinates to index the map,
+// we want to allow this instead of iterating over the collection
+#![allow(clippy::needless_range_loop)]
+
 use core::fmt::Display;
 
 pub fn run(input: String) {
@@ -5,6 +9,7 @@ pub fn run(input: String) {
     println!("{}", part_two(&input));
 }
 
+#[derive(Eq, PartialEq)]
 enum MapPoint {
     Tree,
     Ground,
@@ -50,9 +55,9 @@ impl Display for TreeMap {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         for line in &self.0 {
             for item in line {
-                let _ = write!(f, "{item}");
+                write!(f, "{item}")?;
             }
-            let _ = writeln!(f);
+            writeln!(f)?;
         }
 
         Ok(())
@@ -61,9 +66,30 @@ impl Display for TreeMap {
 
 fn part_one(input: &str) -> u32 {
     let map: TreeMap = input.into();
+    let width = map.0[0].len();
+    let height = map.0.len();
+    let mut count = 0;
 
-    println!("{map}");
-    0
+    for y1 in 0..height {
+        for x1 in 0..width {
+            if map.0[y1][x1] == MapPoint::Tree {
+                for x2 in x1 + 1..width {
+                    if map.0[y1][x2] == MapPoint::Tree {
+                        for y2 in y1 + 1..height {
+                            if map.0[y2][x1] == MapPoint::Tree
+                                && map.0[y2][x2] == MapPoint::Tree
+                                && y2 - y1 == x2 - x1
+                            {
+                                count += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    count
 }
 
 fn part_two(_input: &str) -> u32 {
@@ -79,6 +105,22 @@ mod test {
     #[test]
     fn part_one_returns_correct_output() {
         let inputs = vec![
+            (
+                ".#..#
+.....
+.....
+.#..#
+.....",
+                1,
+            ),
+            (
+                "#.###
+.##.#
+##.##
+.#.#.
+.##.#",
+                1,
+            ),
             (
                 "#####
 #####
