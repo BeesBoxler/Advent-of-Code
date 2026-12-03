@@ -26,8 +26,8 @@ impl Display for MapPoint {
             f,
             "{}",
             match self {
-                MapPoint::Ground => ".",
-                MapPoint::Tree => "#",
+                MapPoint::Ground => " ",
+                MapPoint::Tree => "🌲",
             }
         )
     }
