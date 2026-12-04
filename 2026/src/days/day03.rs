@@ -2,7 +2,7 @@
 // we want to allow this instead of iterating over the collection
 #![allow(clippy::needless_range_loop)]
 
-use core::fmt::Display;
+use core::{cmp::min, fmt::Display};
 
 pub fn run(input: String) {
     println!("{}", part_one(&input));
@@ -92,15 +92,53 @@ fn part_one(input: &str) -> u32 {
     count
 }
 
-fn part_two(_input: &str) -> u32 {
-    0
+fn part_two(input: &str) -> u32 {
+    let map: TreeMap = input.into();
+    let width = map.0[0].len();
+    let height = map.0.len();
+    let mut count = 0;
+
+    for y1 in 0..height {
+        for x1 in 0..width {
+            if map.0[y1][x1] == MapPoint::Tree {
+                'main: for x2 in x1 + 1..width {
+                    for y2 in y1..min(y1 + x1 + 1, height) {
+                        if map.0[y2][x2] == MapPoint::Tree {
+                            let dx = x2 - x1;
+                            let dy = y2 - y1;
+
+                            let y3 = y2 + dx;
+
+                            if x2 < dy || y3 >= height {
+                                continue 'main;
+                            }
+
+                            let x3 = x2 - dy;
+
+                            if map.0[y3][x3] != MapPoint::Tree {
+                                continue 'main;
+                            }
+
+                            if x3 < dx || y3 < dy {
+                                continue 'main;
+                            }
+
+                            if map.0[y3 - dy][x3 - dx] == MapPoint::Tree {
+                                count += 1
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    count
 }
 
 #[cfg(test)]
 mod test {
     use super::*;
-
-    const INPUT: &str = "";
 
     #[test]
     fn part_one_returns_correct_output() {
@@ -144,8 +182,68 @@ mod test {
     }
 
     #[test]
-    #[ignore]
     fn part_two_returns_correct_output() {
-        assert_eq!(part_two(INPUT), 0);
+        let inputs = vec![
+            (
+                "....#..
+.......
+#......
+.......
+......#
+.......
+..#....",
+                1,
+            ),
+            (
+                "..#..
+.....
+#...#
+.....
+..#..",
+                1,
+            ),
+            (
+                "..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..",
+                6,
+            ),
+            (
+                "#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#",
+                6,
+            ),
+            (
+                "#######
+#######
+#######
+#######
+#######
+#######
+#######",
+                196,
+            ),
+            (
+                "#.###
+.##.#
+##.##
+.#.#.
+.##.#",
+                5,
+            ),
+        ];
+        for (test, expectation) in inputs {
+            println!("{test}");
+            assert_eq!(part_two(test), expectation);
+        }
     }
 }
