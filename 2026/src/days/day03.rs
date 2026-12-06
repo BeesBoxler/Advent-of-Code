@@ -242,7 +242,6 @@ mod test {
             ),
         ];
         for (test, expectation) in inputs {
-            println!("{test}");
             assert_eq!(part_two(test), expectation);
         }
     }
